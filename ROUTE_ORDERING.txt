@@ -1,0 +1,36 @@
+/* Override for route ordering issue - explicit routes before param routes */
+
+/* This ensures that database routes are hit before user ID routes */
+/* For example: /db/stats should match before /:id treats "db" as an ID */
+
+/* Database Statistics Route */
+GET /api/users/db/stats
+Response: {
+  success: true,
+  totalUsers: number,
+  stats: {
+    size: number,
+    avgObjSize: number,
+    storageSize: number
+  }
+}
+
+/* Database Indexes Route */
+GET /api/users/db/indexes
+Response: {
+  success: true,
+  indexes: { ... }
+}
+
+/* Note: These routes MUST come before GET /:id route in Express */
+/* Otherwise Express will treat "db" as a user ID parameter */
+/* 
+  Correct Order:
+  1. POST /bulk-create
+  2. PUT /bulk-update
+  3. GET /db/indexes       ← Specific route BEFORE parameterized routes
+  4. GET /db/stats         ← Specific route BEFORE parameterized routes
+  5. GET /                 ← General get all
+  6. GET /:id              ← Parameterized route AFTER specific routes
+  7. DELETE /:id           ← Parameterized route AFTER specific routes
+*/
